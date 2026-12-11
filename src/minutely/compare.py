@@ -67,15 +67,23 @@ def speaker_share(utts):
     return sorted(share, key=lambda x: -x[2])
 
 
+def share_line(utts):
+    share = speaker_share(utts)
+    return f"화자 {len(share)}명 · 발화 비율(글자 수) : " + ", ".join(f"{s} {r:.0%} ({n}회)" for s, n, r in share)
+
+
 def build(whisper, header, utts, window=60, threshold=0.5):
     meta, segs = whisper["meta"], whisper["segments"]
     start, end = meta.get("start", 0), meta.get("end", max([s["end"] for s in segs], default=0))
+    every = utts
     utts = [u for u in utts if start <= u["start"] < end]  # whisper 가 일부 구간만 받아썼으면 그 구간만 견준다
     hours = end >= 3600
     out = ["# 전사 대조 (클로바노트 ↔ whisper)", ""]
     out += ["클로바 머리글 : " + " | ".join(header), f"whisper : {meta.get('model')} / 녹음 시각 {meta.get('recorded_at')}"]
-    share = speaker_share(utts)
-    out += [f"화자 {len(share)}명 · 발화 비율(글자 수) : " + ", ".join(f"{s} {r:.0%} ({n}회)" for s, n, r in share), ""]
+    out.append(share_line(utts))
+    if len(utts) < len(every):  # 구간만 받아썼으면 녹음 종류를 정할 수 있게 클로바 전체의 비율도 적는다
+        out.append("클로바 전체 : " + share_line(every))
+    out.append("")
     flagged = []
     # ponytail: 시간 창을 고정 길이로 자른다. 창 경계에 걸친 문장은 양쪽에 나뉘어 일치도가 조금 낮게 나온다.
     #           더 촘촘한 대조가 필요하면 --window 를 줄이거나 낱말 단위 정렬로 바꾼다.

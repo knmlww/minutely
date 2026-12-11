@@ -112,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 /minutely
 ```
 
-**3. 답하기** — minutely 가 녹음부터 묻고, 양식 · 클로바 자료가 있는지 한 번에 물어봐요. 없는 건 "없음" 이면 됩니다.
+**3. 답하기** — minutely 가 녹음과 양식 · 클로바 자료를 한 번에 물어봐요. 녹음만 있으면 돼요. 없는 건 "없음" 이면 됩니다.
 
 ```
 /minutely "C:\녹음\회의.m4a"

@@ -155,6 +155,7 @@ def test_compare():
     assert "두 전사가 많이 다름" in second and "(?) 전혀 다른 말" in second and "확인 필요 후보 1곳" in second
     assert compare.speaker_share(utts) == [("참석자 1", 2, 0.8), ("참석자 2", 1, 0.2)]  # 글자 수 24 : 6
     assert "화자 2명 · 발화 비율(글자 수) : 참석자 1 80% (2회), 참석자 2 20% (1회)" in text
+    assert "클로바 전체" not in text  # 전체를 받아썼으면 같은 줄을 두 번 쓰지 않는다
 
 
 def test_speaker_share_edges():
@@ -163,6 +164,10 @@ def test_speaker_share_edges():
     assert compare.speaker_share([{"speaker": "A", "start": 0, "text": "..."}]) == [("A", 1, 0.0)]  # 글자 0 → 0 으로 나누지 않는다
     whisper = {"meta": {"start": 0, "end": 60, "model": "small", "recorded_at": None}, "segments": []}
     assert "화자 0명" in compare.build(whisper, [], [{"speaker": "A", "start": 600, "text": "구간 밖"}])  # 구간 밖 발화만 있음
+    # 구간만 받아썼으면 클로바 전체의 비율도 함께 낸다(녹음 종류는 전체로 정한다)
+    part = compare.build(whisper, [], [{"speaker": "A", "start": 10, "text": "가나다"}, {"speaker": "B", "start": 600, "text": "가나다라마바사"}])
+    assert "화자 1명 · 발화 비율(글자 수) : A 100% (1회)" in part
+    assert "클로바 전체 : 화자 2명 · 발화 비율(글자 수) : B 70% (1회), A 30% (1회)" in part
 
 
 def test_time_and_recommend():
