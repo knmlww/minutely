@@ -253,7 +253,7 @@ class Form:
         out = [f"# 양식 분석 : {self.path.name}", ""]
         tables = self.root.sub("tbl")
         if not tables and not any(p.text.strip() for p in self.root.sub("p")):
-            out += ["※ 표도 글자도 없는 빈 문서입니다. 기본 구성(회의 내용 정리 · 추후 협의사항 · 상대 요구사항)으로 작성하세요.", ""]
+            out += ["※ 표도 글자도 없는 빈 문서입니다. 녹음 종류(회의 · 발표 · 대화)에 맞는 기본 구성으로 작성하세요.", ""]
         out.append("## 문단 유형 (양식에 실제로 쓰인 서식)")
         for pt in self.by_id.values():
             eg = " / ".join(f"“{s}”" for s in pt.samples) or "(글자 없는 문단뿐)"

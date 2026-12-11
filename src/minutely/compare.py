@@ -55,6 +55,18 @@ def similarity(a, b):
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
+def speaker_share(utts):
+    """[(화자, 발화 수, 글자 비율 0~1)] 비율 큰 차례. 한 사람이 대부분을 말하면 발표 쪽이라는 근거가 된다.
+    발화 수 대신 글자 수로 재는 것은 긴 독백을 드러내기 위해서다."""
+    count, chars = Counter(), Counter()
+    for u in utts:
+        count[u["speaker"]] += 1
+        chars[u["speaker"]] += len(squash(u["text"]))
+    total = sum(chars.values())
+    share = [(s, count[s], round(chars[s] / total, 2) if total else 0.0) for s in count]
+    return sorted(share, key=lambda x: -x[2])
+
+
 def build(whisper, header, utts, window=60, threshold=0.5):
     meta, segs = whisper["meta"], whisper["segments"]
     start, end = meta.get("start", 0), meta.get("end", max([s["end"] for s in segs], default=0))
@@ -62,8 +74,8 @@ def build(whisper, header, utts, window=60, threshold=0.5):
     hours = end >= 3600
     out = ["# 전사 대조 (클로바노트 ↔ whisper)", ""]
     out += ["클로바 머리글 : " + " | ".join(header), f"whisper : {meta.get('model')} / 녹음 시각 {meta.get('recorded_at')}"]
-    speakers = Counter(u["speaker"] for u in utts)
-    out += ["화자별 발화 수 : " + ", ".join(f"{s} {n}회" for s, n in speakers.most_common()), ""]
+    share = speaker_share(utts)
+    out += [f"화자 {len(share)}명 · 발화 비율(글자 수) : " + ", ".join(f"{s} {r:.0%} ({n}회)" for s, n, r in share), ""]
     flagged = []
     # ponytail: 시간 창을 고정 길이로 자른다. 창 경계에 걸친 문장은 양쪽에 나뉘어 일치도가 조금 낮게 나온다.
     #           더 촘촘한 대조가 필요하면 --window 를 줄이거나 낱말 단위 정렬로 바꾼다.

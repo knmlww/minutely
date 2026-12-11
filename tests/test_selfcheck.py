@@ -127,7 +127,7 @@ def test_fill_blank_page(tmp=None):
     out.unlink(missing_ok=True)
     make_docx(src, BLANK)
     form = Form(src)
-    assert "빈 문서" in form.report()
+    assert "빈 문서" in form.report() and "녹음 종류" in form.report()
     form.fill({"fill": {"B1": [{"text": "회의록", "bold": True, "align": "center"}, "", {"text": "1. 회의 내용 정리", "bold": True}, {"text": "1) 가상 항목", "indent": 360}]}}, out)  # fmt: skip
     done = Form(out)
     ps = done.root.sub("p")
@@ -153,6 +153,16 @@ def test_compare():
     first, second = text.split("## 01:00 ~ 02:00")
     assert "일치도 1.00" in first and "확인 필요 후보" not in first
     assert "두 전사가 많이 다름" in second and "(?) 전혀 다른 말" in second and "확인 필요 후보 1곳" in second
+    assert compare.speaker_share(utts) == [("참석자 1", 2, 0.8), ("참석자 2", 1, 0.2)]  # 글자 수 24 : 6
+    assert "화자 2명 · 발화 비율(글자 수) : 참석자 1 80% (2회), 참석자 2 20% (1회)" in text
+
+
+def test_speaker_share_edges():
+    assert compare.speaker_share([]) == []
+    assert compare.speaker_share([{"speaker": "참석자 1", "start": 0, "text": "혼자 말합니다"}]) == [("참석자 1", 1, 1.0)]  # 강연
+    assert compare.speaker_share([{"speaker": "A", "start": 0, "text": "..."}]) == [("A", 1, 0.0)]  # 글자 0 → 0 으로 나누지 않는다
+    whisper = {"meta": {"start": 0, "end": 60, "model": "small", "recorded_at": None}, "segments": []}
+    assert "화자 0명" in compare.build(whisper, [], [{"speaker": "A", "start": 600, "text": "구간 밖"}])  # 구간 밖 발화만 있음
 
 
 def test_time_and_recommend():
@@ -167,5 +177,6 @@ if __name__ == "__main__":
     test_fill_filled_form(keep)
     test_fill_blank_page(keep)
     test_compare()
+    test_speaker_share_edges()
     test_time_and_recommend()
     print("ok")
