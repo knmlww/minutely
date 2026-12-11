@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "minutely"
 version = "0.1.0"
-description = "회의 녹음을 받아써서 내 회의록 양식(docx)에 채워 주는 도구 + Claude Code 슬래시 커맨드 /minutely"
+description = "녹음을 받아써서 회의록 · 발표 정리 · 대화 정리를 만드는 도구(docx 양식 또는 txt) + Claude Code 슬래시 커맨드 /minutely"
 readme = "README.md"
 requires-python = ">=3.10"
 keywords = ["whisper", "faster-whisper", "meeting", "minutes", "docx", "claude-code"]

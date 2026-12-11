@@ -2,10 +2,10 @@
 
 # 🎙️ minutely
 
-### 회의 녹음 → **내 양식 그대로** 회의록
+### 녹음 → **회의록 · 발표 정리 · 대화 정리**
 
-녹음 파일과 회의록 양식(docx)을 주면, 받아쓰고 · 정리하고 · 양식에 맞춰 채워 줍니다.<br>
-Claude Code 에서 `/minutely` 한 줄이면 됩니다.
+녹음 파일만 주면 받아쓰고, 회의인지 발표인지 대화인지 알아보고, 정리해 줍니다.<br>
+양식(docx)을 주면 **내 양식 그대로** 채우고, 없으면 txt 로 만들어요. Claude Code 에서 `/minutely` 한 줄이면 됩니다.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
@@ -64,6 +64,20 @@ Claude Code 에서 `/minutely` 한 줄이면 됩니다.
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🧭 회의 · 발표 · 대화를 알아서
+녹음 내용과 (클로바가 있으면) 화자별 발화 비율을 보고 종류를 정해요. 회의는 주제별로, 발표는 흐름 순서대로, 대화는 화제별로 정리합니다.
+
+</td>
+<td valign="top">
+
+### 📝 양식이 없어도
+양식이 없으면 녹음 옆에 `회의.m4a` → `회의_회의록.txt` 처럼 txt 로 만들고, 끝에 **확인할 것**을 모아 둬요.
+
+</td>
+</tr>
 </table>
 
 ---
@@ -72,14 +86,14 @@ Claude Code 에서 `/minutely` 한 줄이면 됩니다.
 
 ```mermaid
 flowchart LR
-    T["📄 회의록 양식<br/>.docx"] --> S
     R["🎙️ 녹음 파일"] --> W
+    T["📄 양식 .docx<br/>(선택)"] -.-> S
     C["🗒️ 클로바 전사문<br/>(선택)"] -.-> M
-    S["🔍 양식 분석<br/>칸 · 서식 · 작성 방식"] --> F
+    S["🔍 양식 분석<br/>칸 · 서식 · 작성 방식"] -.-> F
     W["⌨️ 받아쓰기<br/>faster-whisper"] --> M
-    M["⚖️ 대조 · 정리<br/>주제별로 묶기"] --> F
-    F["✍️ 양식에 채우기"] --> V["👀 모양 확인"]
-    V --> O["✅ 새 회의록.docx<br/>+ 확인할 목록"]
+    M["⚖️ 대조<br/>화자별 발화 비율"] --> K
+    K["🧭 종류 정하기<br/>회의 · 발표 · 대화"] --> F
+    F["✍️ 정리 · 쓰기"] --> O["✅ 양식대로 .docx 또는 .txt<br/>+ 확인할 목록"]
 ```
 
 ---
@@ -98,10 +112,11 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 /minutely
 ```
 
-**3. 답하기** — minutely 가 양식 → 녹음 → (있으면) 클로바 자료 순서로 물어봐요. 경로만 알려 주면 나머지는 알아서 합니다.
+**3. 답하기** — minutely 가 녹음부터 묻고, 양식 · 클로바 자료가 있는지 한 번에 물어봐요. 없는 건 "없음" 이면 됩니다.
 
 ```
-/minutely "C:\문서\지난주_회의록.docx" "C:\녹음\회의.m4a" "C:\녹음\회의.txt"
+/minutely "C:\녹음\회의.m4a"
+/minutely "C:\녹음\회의.m4a" "C:\문서\지난주_회의록.docx" "C:\녹음\회의.txt"
 ```
 
 > [!TIP]
@@ -114,7 +129,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 | | 필수 | 선택 |
 |---|---|---|
 | **환경** | Windows 10 / 11 · Python 3.10+ · Claude Code | Microsoft Word (모양 확인) · NVIDIA GPU (빠른 받아쓰기) |
-| **입력** | 회의록 양식 `.docx` · 녹음 파일 (m4a, mp3, wav, mp4 …) | 클로바노트 전사문 · AI 요약 · 고유명사 · 참석자 등 아는 사실 |
+| **입력** | 녹음 파일 (m4a, mp3, wav, mp4 …) | 양식 `.docx` · 클로바노트 전사문 · AI 요약 · 고유명사 · 참석자 등 아는 사실 |
 
 ffmpeg 는 필요 없어요. 디스크는 약 1GB (기본 모델 기준) 를 씁니다.
 
@@ -136,7 +151,7 @@ GPU 없는 노트북(Intel Core Ultra 7, RAM 16GB)에서 1시간 회의 기준 �
 
 ## ⚠️ 알아 두세요
 
-- `.docx` 만 다뤄요. `.hwp` · `.doc` 는 docx 로 저장해서 쓰세요.
+- 양식은 `.docx` 만 다뤄요. `.hwp` · `.doc` 는 docx 로 저장해서 쓰거나, 양식 없이 txt 로 받으세요.
 - 받아쓴 글과 양식 내용은 회의록을 쓰기 위해 **Claude Code 대화에 올라갑니다.** 회사 보안 규정을 먼저 확인하세요.
 - 화자 구분은 클로바노트 전사문이 있을 때만 돼요.
 - 표 안의 표, 세로로 병합된 셀은 채우지 못해요.
